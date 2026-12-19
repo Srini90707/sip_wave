@@ -19,6 +19,8 @@ import {
   HelpCircle,
   ChevronDown,
   Check,
+  LocateFixed,
+  Loader2,
 } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { PageTransition } from '@/components/animations/PageTransition';
@@ -59,6 +61,7 @@ export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [productOpen, setProductOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0]?.id ?? null);
   const productDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -112,6 +115,53 @@ export default function ContactPage() {
       setValue('product', paramProduct);
     }
   }, [paramType, paramProduct, setValue]);
+
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      setStatus({ type: 'error', text: 'Geolocation is not supported by your browser.' });
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+          );
+          const data = await res.json();
+          const addr = data?.address;
+          const formatted = [
+            addr?.suburb || addr?.neighbourhood || addr?.road,
+            addr?.city || addr?.town || addr?.state_district,
+            addr?.state,
+            addr?.postcode,
+          ]
+            .filter(Boolean)
+            .join(', ');
+
+          setValue('location', formatted || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, {
+            shouldValidate: true,
+          });
+        } catch {
+          setValue('location', `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, {
+            shouldValidate: true,
+          });
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        setStatus({
+          type: 'error',
+          text: 'Unable to access your location. Please allow location permission or type it manually.',
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const onSubmit = async (data: ContactValues) => {
     setStatus({
@@ -272,7 +322,38 @@ export default function ContactPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <Input label="Location" placeholder="e.g. Madhapur, Hyderabad" {...register('location')} error={errors.location?.message} />
+              <div className="space-y-1.5">
+                <label htmlFor="location" className="block text-sm font-medium text-[#03045E]">
+                  Location
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="location"
+                    placeholder="e.g. Madhapur, Hyderabad"
+                    {...register('location')}
+                    className={`w-full rounded-xl border bg-white/80 px-4 py-3 text-sm text-[#03045E] placeholder:text-slate-400 focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition ${
+                      errors.location ? 'border-red-500' : 'border-[#0077B6]/20'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleDetectLocation}
+                    disabled={locating}
+                    title="Use current location"
+                    aria-label="Use current location"
+                    className="shrink-0 flex items-center justify-center rounded-xl border border-[#0077B6]/20 bg-white/80 px-3.5 text-[#0077B6] hover:bg-[#00B4D8]/15 hover:border-[#00B4D8] transition disabled:opacity-50"
+                  >
+                    {locating ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <LocateFixed className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {errors.location && (
+                  <p className="text-xs text-red-500">{errors.location.message}</p>
+                )}
+              </div>
 
               <div ref={productDropdownRef} className="space-y-1.5 relative">
                 <label className="block text-sm font-medium text-[#03045E]">
