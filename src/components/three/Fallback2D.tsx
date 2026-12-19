@@ -2,12 +2,9 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const HERO_SIZES = [
-  { label: '250ml Pocket', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.72 },
-  { label: '500ml Active', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.84 },
-  { label: '1L Classic', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.96 },
-  { label: '2L Family', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 1.06 },
-  { label: '5L Bulk', image: '/images/products/sip-wave-20l-jar.jpg', scale: 0.92 },
-  { label: '20L Jar', image: '/images/products/sip-wave-20l-jar.jpg', scale: 1.05 },
+  { label: '250ml Pocket', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.78 },
+  { label: '500ml Active', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.9 },
+  { label: '1L Classic', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 1.02 },
 ];
 
 export function Fallback2D() {
