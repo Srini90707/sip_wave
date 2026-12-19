@@ -46,6 +46,10 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
+const CONTACT_PRODUCTS = PRODUCTS.filter((p) =>
+  ['sw-250', 'sw-500', 'sw-1000'].includes(p.id)
+);
+
 const ENQUIRY_TYPES: {
   id: ContactValues['enquiryType'];
   label: string;
@@ -408,7 +412,7 @@ export default function ContactPage() {
                       transition={{ duration: 0.16 }}
                       className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#00B4D8]/25 shadow-xl shadow-[#0077B6]/15 p-1.5 space-y-0.5"
                     >
-                      {PRODUCTS.map((p) => {
+                      {CONTACT_PRODUCTS.map((p) => {
                         const isSelected = selectedSlugs.includes(p.slug);
                         return (
                           <li key={p.id}>
