@@ -140,16 +140,20 @@ export default function ContactPage() {
           );
           const data = await res.json();
           const addr = data?.address;
-          const formatted = [
-            addr?.suburb || addr?.neighbourhood || addr?.road,
-            addr?.city || addr?.town || addr?.state_district,
-            addr?.state,
-            addr?.postcode,
-          ]
-            .filter(Boolean)
-            .join(', ');
+          const exactAddress =
+            data?.display_name ||
+            [
+              addr?.house_number,
+              addr?.road,
+              addr?.suburb || addr?.neighbourhood,
+              addr?.city || addr?.town || addr?.state_district,
+              addr?.state,
+              addr?.postcode,
+            ]
+              .filter(Boolean)
+              .join(', ');
 
-          setValue('location', formatted || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, {
+          setValue('location', exactAddress || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`, {
             shouldValidate: true,
           });
         } catch {
