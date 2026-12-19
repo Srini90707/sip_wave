@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 400" fill="none">
+  <defs>
+    <linearGradient id="b1l" x1="0" y1="0" x2="240" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#90E0EF" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#00B4D8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#0077B6" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect x="92" y="14" width="56" height="24" rx="6" fill="#0077B6"/>
+  <path d="M94 38 H146 L172 104 V355 C172 372 154 384 120 384 C86 384 68 372 68 355 V104 Z" fill="url(#b1l)" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="70" y="150" width="100" height="96" rx="10" fill="#FFFFFF" fill-opacity="0.9"/>
+  <text x="120" y="194" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="17" fill="#03045E">SIP WAVE</text>
+  <text x="120" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0077B6">1 LITER</text>
+</svg>

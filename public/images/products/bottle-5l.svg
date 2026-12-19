@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 400" fill="none">
+  <defs>
+    <linearGradient id="b5l" x1="0" y1="0" x2="240" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#90E0EF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0077B6" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect x="86" y="16" width="68" height="26" rx="6" fill="#0077B6"/>
+  <rect x="46" y="64" width="148" height="316" rx="28" fill="url(#b5l)" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="56" y="160" width="128" height="100" rx="12" fill="#FFFFFF" fill-opacity="0.9"/>
+  <text x="120" y="205" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="19" fill="#03045E">SIP WAVE</text>
+  <text x="120" y="232" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#0077B6">5 LITERS</text>
+</svg>

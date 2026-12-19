@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: #F8FDFF;
+    --text-primary: #03045E;
+    --aqua-deep: #0077B6;
+    --aqua-cyan: #00B4D8;
+    --aqua-mint: #90E0EF;
+    --ocean-dark: #02163A;
+  }
+
+  .dark {
+    --bg-primary: #02163A;
+    --text-primary: #F8FDFF;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(135deg, #D8F3FA 0%, #F2FCFF 38%, #CBEFF9 72%, #E4F6FC 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/85 backdrop-blur-md border border-[#00B4D8]/20 shadow-lg shadow-[#0077B6]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#00B4D8]/20 hover:border-[#00B4D8]/45;
+  }
+
+  .glass-strong {
+    @apply bg-white/95 backdrop-blur-md border border-[#00B4D8]/20 shadow-md shadow-[#0077B6]/10;
+  }
+
+  .text-gradient-aqua {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#90E0EF];
+  }
+
+  .text-shimmer {
+    background: linear-gradient(90deg, #0077B6 0%, #00B4D8 25%, #90E0EF 50%, #00B4D8 75%, #0077B6 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+}
+
+/* Hide default cursor on desktop when custom water cursor is active */
+@media (pointer: fine) {
+  .custom-cursor-active,
+  .custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

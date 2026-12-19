@@ -1,0 +1,426 @@
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  MessageCircle,
+  CheckCircle2,
+  AlertCircle,
+  Send,
+  Building2,
+  Package,
+  Users,
+  HelpCircle,
+  ChevronDown,
+  Check,
+} from 'lucide-react';
+import { SEO } from '@/components/shared/SEO';
+import { PageTransition } from '@/components/animations/PageTransition';
+import { SectionHeading } from '@/components/shared/SectionHeading';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { CONTACT } from '@/constants/contact';
+import { PRODUCTS } from '@/data/products';
+import { FAQS } from '@/data/faqs';
+import { submitContactEnquiry } from '@/services/contactService';
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter at least 2 characters'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+]?[\d\s-]{10,15}$/, 'Please enter a valid 10–15 digit phone number'),
+  email: z.string().trim().email('Please enter a valid email address'),
+  enquiryType: z.enum(['general', 'bulk', 'dealer', 'product']),
+  product: z.string().optional(),
+  message: z.string().trim().min(10, 'Please enter at least 10 characters'),
+});
+
+type ContactValues = z.infer<typeof contactSchema>;
+
+const ENQUIRY_TYPES: {
+  id: ContactValues['enquiryType'];
+  label: string;
+  icon: typeof HelpCircle;
+}[] = [
+  { id: 'general', label: 'General', icon: HelpCircle },
+  { id: 'bulk', label: 'Bulk Order', icon: Building2 },
+  { id: 'dealer', label: 'Dealer', icon: Users },
+  { id: 'product', label: 'Product', icon: Package },
+];
+
+export default function ContactPage() {
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [productOpen, setProductOpen] = useState(false);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0]?.id ?? null);
+  const productDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!productOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (productDropdownRef.current && !productDropdownRef.current.contains(e.target as Node)) {
+        setProductOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [productOpen]);
+
+  const paramType = searchParams.get('type');
+  const paramProduct = searchParams.get('product') || '';
+
+  const initialType: ContactValues['enquiryType'] =
+    paramType === 'bulk' || paramType === 'dealer' || paramType === 'product'
+      ? paramType
+      : paramProduct
+        ? 'product'
+        : 'general';
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<ContactValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      enquiryType: initialType,
+      product: paramProduct,
+    },
+  });
+
+  const selectedType = watch('enquiryType');
+  const selectedProduct = watch('product');
+  const selectedProductObj = PRODUCTS.find((p) => p.slug === selectedProduct);
+
+  useEffect(() => {
+    if (paramType === 'bulk' || paramType === 'dealer' || paramType === 'product') {
+      setValue('enquiryType', paramType);
+    } else if (paramProduct) {
+      setValue('enquiryType', 'product');
+    }
+    if (paramProduct) {
+      setValue('product', paramProduct);
+    }
+  }, [paramType, paramProduct, setValue]);
+
+  const onSubmit = async (data: ContactValues) => {
+    setStatus({
+      type: 'success',
+      text: 'Thank you! Your enquiry has been received. Our team will contact you shortly.',
+    });
+    reset({
+      name: '',
+      phone: '',
+      email: '',
+      enquiryType: 'general',
+      product: '',
+      message: '',
+    });
+
+    // Fire-and-forget with keepalive so the UI responds instantly
+    const res = await submitContactEnquiry(data);
+    if (!res.ok) {
+      setStatus({ type: 'error', text: res.message });
+    }
+  };
+
+  return (
+    <PageTransition>
+      <SEO
+        title="Contact Us"
+        description="Get in touch with SIP WAVE for product enquiries, bulk orders, and dealership opportunities."
+        path="/contact"
+      />
+      <section className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
+        <SectionHeading
+          title="Contact SIP WAVE"
+          subtitle="Reach out for product enquiries, corporate bulk supply, or dealership partnerships."
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Contact Details + Map */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="glass rounded-3xl p-6 space-y-4">
+              <h2 className="font-heading text-lg font-bold text-[#03045E]">
+                Direct Contact
+              </h2>
+
+              <div className="space-y-3 text-sm text-slate-700">
+                <a
+                  href={CONTACT.phoneHref}
+                  className="flex items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
+                >
+                  <Phone className="h-4 w-4 text-[#00B4D8] shrink-0" />
+                  <span>{CONTACT.phoneDisplay}</span>
+                </a>
+
+                <a
+                  href={CONTACT.emailHref}
+                  className="flex items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
+                >
+                  <Mail className="h-4 w-4 text-[#00B4D8] shrink-0" />
+                  <span>{CONTACT.email}</span>
+                </a>
+
+                <a
+                  href={CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-emerald-700 hover:text-emerald-800 transition-colors font-semibold"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+
+                <p className="flex items-start gap-3">
+                  <MapPin className="h-4 w-4 text-[#00B4D8] shrink-0 mt-0.5" />
+                  <span>{CONTACT.address}</span>
+                </p>
+
+                <p className="flex items-center gap-3">
+                  <Clock className="h-4 w-4 text-[#00B4D8] shrink-0" />
+                  <span>{CONTACT.hours}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="relative w-full h-56 sm:h-64 rounded-3xl overflow-hidden border border-[#00B4D8]/20 shadow-lg bg-white">
+              <iframe
+                title="SIP WAVE Madhapur Hyderabad Location"
+                src={CONTACT.mapEmbedUrl}
+                style={{ width: '100%', height: '100%', border: 0 }}
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+
+          {/* Interactive Compact Enquiry Form */}
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="lg:col-span-7 glass rounded-3xl p-6 space-y-4"
+          >
+            <h2 className="font-heading text-lg font-bold text-[#03045E]">
+              Send an Enquiry
+            </h2>
+
+            <AnimatePresence>
+              {status && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  role="alert"
+                  className={`flex items-start gap-3 rounded-2xl p-3.5 text-sm font-medium ${
+                    status.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-red-50 text-red-800 border border-red-200'
+                  }`}
+                >
+                  {status.type === 'success' ? (
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                  )}
+                  <span>{status.text}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Interactive Enquiry Type Pills */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Enquiry Type
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {ENQUIRY_TYPES.map((t) => {
+                  const active = selectedType === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setValue('enquiryType', t.id)}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
+                        active
+                          ? 'bg-aqua-gradient text-white shadow-md shadow-[#0077B6]/25 scale-[1.02]'
+                          : 'bg-white/70 text-[#03045E] border border-[#0077B6]/15 hover:border-[#00B4D8]'
+                      }`}
+                    >
+                      <t.icon className="h-3.5 w-3.5" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <Input label="Full Name" placeholder="Your name" {...register('name')} error={errors.name?.message} />
+              <Input label="Phone Number" placeholder="+91 98765 43210" {...register('phone')} error={errors.phone?.message} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <Input label="Email Address" type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
+
+              <div ref={productDropdownRef} className="space-y-1.5 relative">
+                <label className="block text-sm font-medium text-[#03045E]">
+                  Product (Optional)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setProductOpen((o) => !o)}
+                  aria-expanded={productOpen}
+                  className="flex w-full items-center justify-between rounded-xl border border-[#0077B6]/20 bg-white/80 px-4 py-3 text-sm text-[#03045E] hover:border-[#00B4D8] focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition"
+                >
+                  <span className={selectedProductObj ? 'font-medium' : 'text-slate-400'}>
+                    {selectedProductObj ? selectedProductObj.name : 'Select a product'}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-[#0077B6] transition-transform duration-200 ${
+                      productOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {productOpen && (
+                    <motion.ul
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.16 }}
+                      className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#00B4D8]/25 shadow-xl shadow-[#0077B6]/15 p-1.5 space-y-0.5"
+                    >
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setValue('product', '');
+                            setProductOpen(false);
+                          }}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-500 hover:bg-[#00B4D8]/10"
+                        >
+                          <span>None / General</span>
+                          {!selectedProduct && <Check className="h-3.5 w-3.5 text-[#00B4D8]" />}
+                        </button>
+                      </li>
+                      {PRODUCTS.map((p) => {
+                        const isSelected = selectedProduct === p.slug;
+                        return (
+                          <li key={p.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setValue('product', p.slug);
+                                setProductOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
+                                isSelected
+                                  ? 'bg-aqua-gradient text-white font-semibold'
+                                  : 'text-[#03045E] hover:bg-[#00B4D8]/10'
+                              }`}
+                            >
+                              <span>{p.name}</span>
+                              {isSelected && <Check className="h-4 w-4" />}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="message" className="block text-sm font-medium text-[#03045E]">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows={3}
+                placeholder="Tell us about your requirement, quantity, or location..."
+                {...register('message')}
+                className="w-full rounded-xl border border-[#0077B6]/20 bg-white/80 px-4 py-2.5 text-sm text-[#03045E] focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition"
+              />
+              {errors.message && (
+                <p className="text-xs text-red-500">{errors.message.message}</p>
+              )}
+            </div>
+
+            <Button type="submit" size="md" className="w-full">
+              <Send className="h-4 w-4" />
+              <span>Submit Enquiry</span>
+            </Button>
+          </form>
+        </div>
+
+        {/* Frequently Asked Questions */}
+        <div className="pt-8 space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#03045E]">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-sm text-slate-600">
+              Quick answers about SIP WAVE purity, delivery, and packaging.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            {FAQS.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div key={item.id} className="glass rounded-2xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-3 p-5 text-left"
+                  >
+                    <div>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#00B4D8]">
+                        {item.category}
+                      </span>
+                      <h3 className="mt-0.5 font-heading text-sm sm:text-base font-bold text-[#03045E]">
+                        {item.question}
+                      </h3>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#0077B6] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-5 pb-5 text-xs sm:text-sm leading-relaxed text-slate-600 border-t border-[#0077B6]/10 pt-3">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </PageTransition>
+  );
+}
