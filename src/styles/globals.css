@@ -41,11 +41,11 @@
   }
 
   .text-gradient-aqua {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#EA580C] via-[#FB923C] to-[#FED7AA];
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#90E0EF];
   }
 
   .text-shimmer {
-    background: linear-gradient(90deg, #EA580C 0%, #FB923C 25%, #FED7AA 50%, #FB923C 75%, #EA580C 100%);
+    background: linear-gradient(90deg, #0077B6 0%, #00B4D8 25%, #90E0EF 50%, #00B4D8 75%, #0077B6 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
