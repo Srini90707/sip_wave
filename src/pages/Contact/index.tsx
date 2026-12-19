@@ -342,12 +342,12 @@ export default function ContactPage() {
                 <label htmlFor="location" className="block text-sm font-medium text-[#03045E]">
                   Location
                 </label>
-                <div className="flex gap-2">
+                <div className="relative">
                   <input
                     id="location"
                     placeholder="e.g. Madhapur, Hyderabad"
                     {...register('location')}
-                    className={`w-full rounded-xl border bg-white/80 px-4 py-3 text-sm text-[#03045E] placeholder:text-slate-400 focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition ${
+                    className={`w-full rounded-xl border bg-white/80 pl-4 pr-11 py-3 text-sm text-[#03045E] placeholder:text-slate-400 focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition ${
                       errors.location ? 'border-red-500' : 'border-[#0077B6]/20'
                     }`}
                   />
@@ -357,7 +357,7 @@ export default function ContactPage() {
                     disabled={locating}
                     title="Use current location"
                     aria-label="Use current location"
-                    className="shrink-0 flex items-center justify-center rounded-xl border border-[#0077B6]/20 bg-white/80 px-3.5 text-[#0077B6] hover:bg-[#00B4D8]/15 hover:border-[#00B4D8] transition disabled:opacity-50"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-[#0077B6] hover:bg-[#00B4D8]/15 transition disabled:opacity-50"
                   >
                     {locating ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
