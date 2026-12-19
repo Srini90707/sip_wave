@@ -4,22 +4,22 @@
 
 @layer base {
   :root {
-    --bg-primary: #FFFBF5;
-    --text-primary: #431407;
-    --aqua-deep: #EA580C;
-    --aqua-cyan: #FB923C;
-    --aqua-mint: #FED7AA;
-    --ocean-dark: #431407;
+    --bg-primary: #F8FDFF;
+    --text-primary: #03045E;
+    --aqua-deep: #0077B6;
+    --aqua-cyan: #00B4D8;
+    --aqua-mint: #90E0EF;
+    --ocean-dark: #02163A;
   }
 
   .dark {
-    --bg-primary: #431407;
-    --text-primary: #FFFBF5;
+    --bg-primary: #02163A;
+    --text-primary: #F8FDFF;
   }
 
   html {
     font-family: 'Inter', system-ui, sans-serif;
-    background: linear-gradient(135deg, #FFEDD5 0%, #FFFBF5 38%, #FED7AA 72%, #FFF7ED 100%);
+    background: linear-gradient(135deg, #D8F3FA 0%, #F2FCFF 38%, #CBEFF9 72%, #E4F6FC 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     overflow-x: hidden;
@@ -33,11 +33,11 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/85 backdrop-blur-md border border-[#FB923C]/20 shadow-lg shadow-[#EA580C]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#FB923C]/20 hover:border-[#FB923C]/45;
+    @apply bg-white/85 backdrop-blur-md border border-[#00B4D8]/20 shadow-lg shadow-[#0077B6]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#00B4D8]/20 hover:border-[#00B4D8]/45;
   }
 
   .glass-strong {
-    @apply bg-white/95 backdrop-blur-md border border-[#FB923C]/20 shadow-md shadow-[#EA580C]/10;
+    @apply bg-white/95 backdrop-blur-md border border-[#00B4D8]/20 shadow-md shadow-[#0077B6]/10;
   }
 
   .text-gradient-aqua {
