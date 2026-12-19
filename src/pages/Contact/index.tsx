@@ -36,10 +36,10 @@ const contactSchema = z.object({
     .string()
     .trim()
     .regex(/^[+]?[\d\s-]{10,15}$/, 'Please enter a valid 10–15 digit phone number'),
-  email: z.string().trim().email('Please enter a valid email address'),
+  location: z.string().trim().min(2, 'Please enter your location'),
   enquiryType: z.enum(['general', 'bulk', 'dealer', 'product']),
   product: z.string().optional(),
-  message: z.string().trim().min(10, 'Please enter at least 10 characters'),
+  message: z.string().trim().optional(),
 });
 
 type ContactValues = z.infer<typeof contactSchema>;
@@ -121,14 +121,17 @@ export default function ContactPage() {
     reset({
       name: '',
       phone: '',
-      email: '',
+      location: '',
       enquiryType: 'general',
       product: '',
       message: '',
     });
 
     // Fire-and-forget with keepalive so the UI responds instantly
-    const res = await submitContactEnquiry(data);
+    const res = await submitContactEnquiry({
+      ...data,
+      email: data.location,
+    });
     if (!res.ok) {
       setStatus({ type: 'error', text: res.message });
     }
@@ -269,11 +272,11 @@ export default function ContactPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <Input label="Email Address" type="email" placeholder="you@example.com" {...register('email')} error={errors.email?.message} />
+              <Input label="Location" placeholder="e.g. Madhapur, Hyderabad" {...register('location')} error={errors.location?.message} />
 
               <div ref={productDropdownRef} className="space-y-1.5 relative">
                 <label className="block text-sm font-medium text-[#03045E]">
-                  Product (Optional)
+                  Product
                 </label>
                 <button
                   type="button"
@@ -343,7 +346,7 @@ export default function ContactPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="message" className="block text-sm font-medium text-[#03045E]">
-                Message
+                Message (Optional)
               </label>
               <textarea
                 id="message"

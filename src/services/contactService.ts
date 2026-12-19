@@ -3,10 +3,11 @@ import { mockSubmit } from '@/lib/mockSubmit';
 export interface ContactPayload {
   name: string;
   phone: string;
-  email: string;
+  location: string;
+  email?: string;
   enquiryType: 'general' | 'bulk' | 'dealer' | 'product';
   product?: string;
-  message: string;
+  message?: string;
 }
 
 export interface ContactSubmitResult {
