@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Droplets, ShieldCheck, Sparkles } from 'lucide-react';
 
 const HERO_SIZES = [
   { label: '250ml Pocket', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.72 },
@@ -85,34 +84,6 @@ export function Fallback2D() {
       <div className="glass absolute bottom-2 sm:bottom-6 right-2 sm:right-6 z-20 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0077B6]">
         {current.label}
       </div>
-
-      {/* Floating Glassmorphic Mineral Callout Pills */}
-      <motion.div
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-        className="glass absolute top-4 sm:top-10 left-1 sm:left-4 z-20 flex items-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#03045E]"
-      >
-        <Droplets className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#00B4D8]" />
-        <span>pH 7.4 Balanced</span>
-      </motion.div>
-
-      <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-        className="glass absolute bottom-6 sm:bottom-16 left-1 sm:left-2 z-20 flex items-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#03045E]"
-      >
-        <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#0077B6]" />
-        <span>88 mg/L TDS</span>
-      </motion.div>
-
-      <motion.div
-        animate={{ y: [0, -7, 0] }}
-        transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 1.0 }}
-        className="glass absolute top-1/2 -translate-y-1/2 right-1 sm:right-2 z-20 flex items-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#03045E]"
-      >
-        <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500" />
-        <span>7-Stage UV + O₃</span>
-      </motion.div>
     </div>
   );
 }
