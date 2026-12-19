@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Droplets, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SplitText } from '@/components/animations/SplitText';
 import { Bubbles } from '@/components/animations/Bubbles';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Fallback2D } from '@/components/three/Fallback2D';
 import { ROUTES } from '@/constants/routes';
 
@@ -15,11 +14,6 @@ export function Hero() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <Badge variant="aqua">
-              <Droplets className="h-3.5 w-3.5" />
-              7-Stage Purified • Balanced pH 7.4
-            </Badge>
-
             <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-[#03045E] leading-[1.06]">
               <SplitText text="Nature's freshness" />
               <br />
