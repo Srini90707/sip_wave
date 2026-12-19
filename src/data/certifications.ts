@@ -9,7 +9,7 @@ export const CERTIFICATIONS: Certification[] = [
 export const TEAM: TeamMember[] = [
   { id: 'tm1', name: 'Aarav Kulkarni', role: 'Founder & CEO', bio: 'Hydrologist & clean-water advocate with 15 years in sustainable beverage engineering.', image: '/images/hero/sip-wave-bottle-3d.jpg' },
   { id: 'tm2', name: 'Dr. Meera Iyer', role: 'Head of Quality & Lab', bio: 'PhD in Environmental Microbiology leading our 140-point daily testing protocol.', image: '/images/hero/sip-wave-bottle-3d.jpg' },
-  { id: 'tm3', name: 'Siddharth Verma', role: 'VP Supply Chain', bio: 'Architect of our UV-shielded fleet and 20L circular jar network.', image: '/images/products/sip-wave-20l-jar.jpg' },
+  { id: 'tm3', name: 'Siddharth Verma', role: 'VP Supply Chain', bio: 'Architect of our UV-shielded fleet and 20L circular jar network.', image: '/images/hero/sip-wave-bottle-3d.jpg' },
 ];
 
 export const JOBS: JobOpening[] = [
