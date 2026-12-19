@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { NAV_LINKS } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
-import sipWaveLogo from '@/assets/sip-wave-logo.png';
+import sipWaveLogo from '@/assets/sip-wave-logo.jpg';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -16,8 +16,8 @@ export function Header() {
         <Link to={ROUTES.HOME} className="flex items-center group">
           <img
             src={sipWaveLogo}
-            alt="SIP WAVE - Pure Water, Better Life"
-            className="h-14 sm:h-16 w-auto object-contain transition-transform group-hover:scale-105"
+            alt="SIP WAVE - Nature's Freshness in Every Sip"
+            className="h-14 sm:h-16 w-auto object-contain mix-blend-multiply transition-transform group-hover:scale-105"
           />
         </Link>
 
