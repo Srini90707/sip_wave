@@ -60,11 +60,6 @@ export function Fallback2D() {
         style={{ transformStyle: 'preserve-3d' }}
         className="relative z-10 flex items-center justify-center"
       >
-        <div
-          className="pointer-events-none absolute -bottom-8 h-6 w-36 rounded-full bg-[#0077B6]/25 blur-md"
-          style={{ transform: 'translateZ(-40px)' }}
-        />
-
         <div className="relative">
           <AnimatePresence mode="wait">
             <motion.img
