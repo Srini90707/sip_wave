@@ -37,7 +37,7 @@ const contactSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[+]?[\d\s-]{10,15}$/, 'Please enter a valid 10–15 digit phone number'),
+    .regex(/^\d{10}$/, 'Please enter a valid 10-digit mobile number'),
   location: z.string().trim().min(2, 'Please enter your location'),
   enquiryType: z.enum(['general', 'bulk', 'dealer', 'product']),
   product: z.string().optional(),
@@ -102,8 +102,16 @@ export default function ContactPage() {
   });
 
   const selectedType = watch('enquiryType');
-  const selectedProduct = watch('product');
-  const selectedProductObj = PRODUCTS.find((p) => p.slug === selectedProduct);
+  const selectedProduct = watch('product') || '';
+  const selectedSlugs = selectedProduct ? selectedProduct.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const selectedNames = PRODUCTS.filter((p) => selectedSlugs.includes(p.slug)).map((p) => p.name);
+
+  const toggleProduct = (slug: string) => {
+    const next = selectedSlugs.includes(slug)
+      ? selectedSlugs.filter((s) => s !== slug)
+      : [...selectedSlugs, slug];
+    setValue('product', next.join(', '));
+  };
 
   useEffect(() => {
     if (paramType === 'bulk' || paramType === 'dealer' || paramType === 'product') {
@@ -318,7 +326,15 @@ export default function ContactPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Input label="Full Name" placeholder="Your name" {...register('name')} error={errors.name?.message} />
-              <Input label="Phone Number" placeholder="+91 98765 43210" {...register('phone')} error={errors.phone?.message} />
+              <Input
+                label="Phone Number"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="9876543210"
+                {...register('phone')}
+                error={errors.phone?.message}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -365,11 +381,15 @@ export default function ContactPage() {
                   aria-expanded={productOpen}
                   className="flex w-full items-center justify-between rounded-xl border border-[#0077B6]/20 bg-white/80 px-4 py-3 text-sm text-[#03045E] hover:border-[#00B4D8] focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition"
                 >
-                  <span className={selectedProductObj ? 'font-medium' : 'text-slate-400'}>
-                    {selectedProductObj ? selectedProductObj.name : 'Select a product'}
+                  <span className={`truncate pr-2 ${selectedNames.length > 0 ? 'font-medium' : 'text-slate-400'}`}>
+                    {selectedNames.length > 0
+                      ? selectedNames.length === 1
+                        ? selectedNames[0]
+                        : `${selectedNames.length} products selected`
+                      : 'Select products'}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 text-[#0077B6] transition-transform duration-200 ${
+                    className={`h-4 w-4 shrink-0 text-[#0077B6] transition-transform duration-200 ${
                       productOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -384,37 +404,29 @@ export default function ContactPage() {
                       transition={{ duration: 0.16 }}
                       className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-[#00B4D8]/25 shadow-xl shadow-[#0077B6]/15 p-1.5 space-y-0.5"
                     >
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setValue('product', '');
-                            setProductOpen(false);
-                          }}
-                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-500 hover:bg-[#00B4D8]/10"
-                        >
-                          <span>None / General</span>
-                          {!selectedProduct && <Check className="h-3.5 w-3.5 text-[#00B4D8]" />}
-                        </button>
-                      </li>
                       {PRODUCTS.map((p) => {
-                        const isSelected = selectedProduct === p.slug;
+                        const isSelected = selectedSlugs.includes(p.slug);
                         return (
                           <li key={p.id}>
                             <button
                               type="button"
-                              onClick={() => {
-                                setValue('product', p.slug);
-                                setProductOpen(false);
-                              }}
-                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
+                              onClick={() => toggleProduct(p.slug)}
+                              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition ${
                                 isSelected
-                                  ? 'bg-aqua-gradient text-white font-semibold'
+                                  ? 'bg-[#00B4D8]/15 text-[#0077B6] font-semibold'
                                   : 'text-[#03045E] hover:bg-[#00B4D8]/10'
                               }`}
                             >
-                              <span>{p.name}</span>
-                              {isSelected && <Check className="h-4 w-4" />}
+                              <span
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+                                  isSelected
+                                    ? 'bg-aqua-gradient border-transparent text-white'
+                                    : 'border-[#0077B6]/30 bg-white'
+                                }`}
+                              >
+                                {isSelected && <Check className="h-3 w-3" />}
+                              </span>
+                              <span className="truncate">{p.name}</span>
                             </button>
                           </li>
                         );
