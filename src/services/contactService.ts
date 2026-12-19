@@ -20,10 +20,13 @@ export interface ContactSubmitResult {
  * or falls back to a simulated mockSubmit when no endpoint is configured.
  * TODO: Set VITE_CONTACT_ENDPOINT in .env to enable live form submissions.
  */
+const DEFAULT_CONTACT_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbyZYEJCXIIiUESmSHjxklA-cCMyeJQZiT6mRYZgi8iNQ85FWuHBJTWmNzQfNc22r574/exec';
+
 export async function submitContactEnquiry(
   payload: ContactPayload
 ): Promise<ContactSubmitResult> {
-  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT;
+  const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || DEFAULT_CONTACT_ENDPOINT;
 
   if (endpoint) {
     try {
