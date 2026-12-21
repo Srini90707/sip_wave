@@ -16,34 +16,29 @@ export function Counter({ end, suffix = '', decimals = 0, duration = 1.6 }: Coun
   const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reducedMotion) {
-      setValue(end);
-      return;
-    }
+    if (!inView || reducedMotion) return;
 
     let frameId = 0;
     const startTime = performance.now();
     const totalMs = duration * 1000;
 
     const tick = (now: number) => {
-      const elapsed = Math.min(1, (now - startTime) / totalMs);
-      const eased = 1 - Math.pow(1 - elapsed, 3);
+      const progress = Math.min(1, (now - startTime) / totalMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
       setValue(end * eased);
-      if (elapsed < 1) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setValue(end);
-      }
+      if (progress < 1) frameId = requestAnimationFrame(tick);
     };
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
   }, [inView, end, duration, reducedMotion]);
 
+  // Reduced motion: show the final number immediately, no animation.
+  const display = reducedMotion ? end : value;
+
   return (
     <span ref={ref} className="tabular-nums">
-      {value.toFixed(decimals)}
+      {display.toFixed(decimals)}
       {suffix}
     </span>
   );

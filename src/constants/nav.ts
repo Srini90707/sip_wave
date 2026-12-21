@@ -23,4 +23,4 @@ export const FOOTER_LINKS = {
     { label: 'Privacy Policy', path: ROUTES.PRIVACY },
     { label: 'Terms & Conditions', path: ROUTES.TERMS },
   ],
-};
+} as const;

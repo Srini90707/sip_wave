@@ -25,8 +25,8 @@ const config: Config = {
         'ocean-gradient': 'linear-gradient(135deg, #02163A 0%, #03045E 50%, #0077B6 100%)',
       },
       animation: {
-        'shimmer': 'shimmer 2.5s linear infinite',
-        'float': 'float 6s ease-in-out infinite',
+        shimmer: 'shimmer 2.5s linear infinite',
+        float: 'float 6s ease-in-out infinite',
         'wave-slow': 'wave 12s linear infinite',
         'marquee-slow': 'wave 38s linear infinite',
       },

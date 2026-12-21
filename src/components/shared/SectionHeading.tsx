@@ -6,6 +6,8 @@ interface SectionHeadingProps {
   title: string;
   subtitle?: string;
   align?: 'left' | 'center';
+  /** Use `h1` when this is the page's main heading (one per page). */
+  as?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -13,6 +15,7 @@ export function SectionHeading({
   title,
   subtitle,
   align = 'center',
+  as: Heading = 'h2',
   className,
 }: SectionHeadingProps) {
   return (
@@ -23,9 +26,9 @@ export function SectionHeading({
         className
       )}
     >
-      <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#03045E] dark:text-white leading-tight">
-        <SplitText text={title} mode="words" />
-      </h2>
+      <Heading className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#03045E] dark:text-white leading-tight">
+        <SplitText text={title} />
+      </Heading>
       {subtitle && (
         <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
           {subtitle}

@@ -1,5 +1,3 @@
-import { mockSubmit } from '@/lib/mockSubmit';
-
 export interface ContactPayload {
   name: string;
   phone: string;
@@ -13,51 +11,39 @@ export interface ContactPayload {
 export interface ContactSubmitResult {
   ok: boolean;
   message: string;
-  referenceId?: string;
 }
 
 /**
- * Submits the contact enquiry to VITE_CONTACT_ENDPOINT (e.g. Formspree / EmailJS)
- * or falls back to a simulated mockSubmit when no endpoint is configured.
- * TODO: Set VITE_CONTACT_ENDPOINT in .env to enable live form submissions.
+ * Google Apps Script web app that records enquiries.
+ * Override per environment with VITE_CONTACT_ENDPOINT in `.env`.
  */
 const DEFAULT_CONTACT_ENDPOINT =
   'https://script.google.com/macros/s/AKfycbyZYEJCXIIiUESmSHjxklA-cCMyeJQZiT6mRYZgi8iNQ85FWuHBJTWmNzQfNc22r574/exec';
 
-export async function submitContactEnquiry(
-  payload: ContactPayload
-): Promise<ContactSubmitResult> {
+const REQUEST_TIMEOUT_MS = 15_000;
+
+export const CONTACT_MESSAGES = {
+  success: 'Thank you! Your enquiry has been received. Our team will contact you shortly.',
+  serverError: 'Unable to send your enquiry right now. Please call or WhatsApp us.',
+  networkError: 'Network error while sending enquiry. Please try again or call us.',
+} as const;
+
+export async function submitContactEnquiry(payload: ContactPayload): Promise<ContactSubmitResult> {
   const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || DEFAULT_CONTACT_ENDPOINT;
 
-  if (endpoint) {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8',
-        },
-        body: JSON.stringify(payload),
-      });
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      // text/plain keeps this a "simple" CORS request (no preflight), which Apps Script requires.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
 
-      if (!res.ok) {
-        return {
-          ok: false,
-          message: 'Unable to send your enquiry right now. Please call or WhatsApp us.',
-        };
-      }
-
-      return {
-        ok: true,
-        message: 'Thank you! Your enquiry has been received. Our team will contact you shortly.',
-      };
-    } catch {
-      return {
-        ok: false,
-        message: 'Network error while sending enquiry. Please try again or call us.',
-      };
-    }
+    return res.ok
+      ? { ok: true, message: CONTACT_MESSAGES.success }
+      : { ok: false, message: CONTACT_MESSAGES.serverError };
+  } catch {
+    return { ok: false, message: CONTACT_MESSAGES.networkError };
   }
-
-  return mockSubmit(payload);
 }

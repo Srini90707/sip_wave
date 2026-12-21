@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const BUBBLES = [
@@ -17,7 +17,7 @@ export function Bubbles() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {BUBBLES.map((b, i) => (
-        <motion.span
+        <m.span
           key={i}
           style={{ width: b.size, height: b.size, left: b.left, bottom: -40 }}
           animate={{
@@ -31,7 +31,7 @@ export function Bubbles() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="absolute rounded-full bg-gradient-to-br from-white/50 to-[#90E0EF]/20 border border-white/40 backdrop-blur-[1px]"
+          className="absolute rounded-full bg-gradient-to-br from-white/50 to-[#90E0EF]/20 border border-white/40 will-change-transform"
         />
       ))}
     </div>

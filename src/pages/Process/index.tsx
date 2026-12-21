@@ -6,7 +6,7 @@ export default function ProcessPage() {
   return (
     <PageTransition>
       <SEO title="Our Process" path="/process" />
-      <ProcessStory />
+      <ProcessStory headingLevel="h1" />
     </PageTransition>
   );
 }

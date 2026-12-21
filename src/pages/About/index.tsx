@@ -5,9 +5,21 @@ import { Reveal } from '@/components/animations/Reveal';
 import { TEAM } from '@/data/certifications';
 
 const TIMELINE = [
-  { year: '2021', title: 'First Aquifer Plant', desc: 'Commissioned our first 7-stage purification facility in Bengaluru.' },
-  { year: '2023', title: '20L Circular Network', desc: 'Launched 85°C sanitized returnable jars for offices and homes.' },
-  { year: '2025', title: '48+ Cities Nationwide', desc: 'Expanded UV-shielded fleet delivery across major Indian metros.' },
+  {
+    year: '2021',
+    title: 'First Aquifer Plant',
+    desc: 'Commissioned our first 7-stage purification facility in Bengaluru.',
+  },
+  {
+    year: '2023',
+    title: '20L Circular Network',
+    desc: 'Launched 85°C sanitized returnable jars for offices and homes.',
+  },
+  {
+    year: '2025',
+    title: '48+ Cities Nationwide',
+    desc: 'Expanded UV-shielded fleet delivery across major Indian metros.',
+  },
 ];
 
 export default function AboutPage() {
@@ -16,6 +28,7 @@ export default function AboutPage() {
       <SEO title="About Us" path="/about" />
       <section className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14">
         <SectionHeading
+          as="h1"
           eyebrow="Our Story"
           title="Born from a Simple Promise: Pure, Honest Hydration"
           subtitle="SIP WAVE combines protected deep-aquifer sourcing with pharmaceutical-grade cleanroom bottling."
@@ -23,15 +36,21 @@ export default function AboutPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <Reveal className="glass rounded-3xl p-8">
-            <h2 className="font-heading text-2xl font-bold text-[#0077B6] dark:text-[#90E0EF]">Our Mission</h2>
+            <h2 className="font-heading text-2xl font-bold text-[#0077B6] dark:text-[#90E0EF]">
+              Our Mission
+            </h2>
             <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
-              To deliver mineral-balanced, microbiologically pure drinking water in 100% recyclable and returnable formats—without compromise.
+              To deliver mineral-balanced, microbiologically pure drinking water in 100% recyclable
+              and returnable formats—without compromise.
             </p>
           </Reveal>
           <Reveal delay={0.1} className="glass rounded-3xl p-8">
-            <h2 className="font-heading text-2xl font-bold text-[#0077B6] dark:text-[#90E0EF]">Our Vision</h2>
+            <h2 className="font-heading text-2xl font-bold text-[#0077B6] dark:text-[#90E0EF]">
+              Our Vision
+            </h2>
             <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
-              A future where every home, office, and event hydrates sustainably with zero-waste circular packaging.
+              A future where every home, office, and event hydrates sustainably with zero-waste
+              circular packaging.
             </p>
           </Reveal>
         </div>

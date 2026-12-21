@@ -10,6 +10,7 @@ export default function FaqPage() {
       <SEO title="FAQ" path="/faq" />
       <section className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-8">
         <SectionHeading
+          as="h1"
           eyebrow="Help Center"
           title="Frequently Asked Questions"
           subtitle="Everything you need to know about SIP WAVE purity, packaging, and sustainability."
@@ -21,9 +22,7 @@ export default function FaqPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-[#00B4D8]">
                 {item.category}
               </span>
-              <h2 className="font-heading text-lg font-bold text-[#03045E]">
-                {item.question}
-              </h2>
+              <h2 className="font-heading text-lg font-bold text-[#03045E]">{item.question}</h2>
               <p className="text-sm leading-relaxed text-slate-600">{item.answer}</p>
             </article>
           ))}

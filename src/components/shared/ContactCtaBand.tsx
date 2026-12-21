@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { buttonVariants } from '@/components/ui/buttonVariants';
 import { ROUTES } from '@/constants/routes';
 
 interface ContactCtaBandProps {
@@ -18,10 +18,8 @@ export function ContactCtaBand({
         <h2 className="font-heading text-3xl sm:text-4xl font-bold">{title}</h2>
         <p className="text-slate-200">{subtitle}</p>
         <div className="pt-2">
-          <Link to={ROUTES.CONTACT}>
-            <Button size="lg">
-              Contact us <ArrowRight className="h-4 w-4" />
-            </Button>
+          <Link to={ROUTES.CONTACT} className={buttonVariants({ size: 'lg' })}>
+            Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

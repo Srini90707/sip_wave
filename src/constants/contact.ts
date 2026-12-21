@@ -10,6 +10,5 @@ export const CONTACT = {
   emailHref: `mailto:${import.meta.env.VITE_CONTACT_EMAIL || 'hello@sipwave.example.com'}`,
   address: 'Madhapur, Hyderabad, Telangana 500081',
   hours: 'Mon – Sat: 8:00 AM – 8:00 PM',
-  mapEmbedUrl:
-    'https://www.google.com/maps?q=Madhapur,Hyderabad,Telangana+500081&output=embed',
+  mapEmbedUrl: 'https://www.google.com/maps?q=Madhapur,Hyderabad,Telangana+500081&output=embed',
 } as const;

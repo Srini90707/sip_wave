@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { SplitText } from '@/components/animations/SplitText';
 import { Bubbles } from '@/components/animations/Bubbles';
-import { Button } from '@/components/ui/Button';
+import { buttonVariants } from '@/components/ui/buttonVariants';
 import { Fallback2D } from '@/components/three/Fallback2D';
 import { ROUTES } from '@/constants/routes';
 
@@ -23,20 +23,25 @@ export function Hero() {
             </h1>
 
             <p className="max-w-xl text-base sm:text-lg text-slate-600 leading-relaxed">
-              Drawn from protected deep aquifers and enriched with essential minerals. Crisp,
-              clean hydration from 250ml pocket bottles to 20L returnable jars.
+              Drawn from protected deep aquifers and enriched with essential minerals. Crisp, clean
+              hydration from 250ml pocket bottles to 20L returnable jars.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to={ROUTES.CONTACT}>
-                <Button size="md" className="sm:px-8 sm:py-4 sm:text-base">
-                  Contact us <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link
+                to={ROUTES.CONTACT}
+                className={buttonVariants({ className: 'sm:px-8 sm:py-4 sm:text-base' })}
+              >
+                Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link to={ROUTES.PRODUCTS}>
-                <Button variant="outline" size="md" className="sm:px-8 sm:py-4 sm:text-base">
-                  Explore Products
-                </Button>
+              <Link
+                to={ROUTES.PRODUCTS}
+                className={buttonVariants({
+                  variant: 'outline',
+                  className: 'sm:px-8 sm:py-4 sm:text-base',
+                })}
+              >
+                Explore Products
               </Link>
             </div>
           </div>

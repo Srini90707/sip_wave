@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/utils';
 
@@ -9,12 +9,7 @@ interface RevealProps {
   direction?: 'up' | 'down' | 'left' | 'right' | 'clip';
 }
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  direction = 'up',
-}: RevealProps) {
+export function Reveal({ children, className, delay = 0, direction = 'up' }: RevealProps) {
   const reducedMotion = useReducedMotion();
 
   if (reducedMotion) {
@@ -31,7 +26,7 @@ export function Reveal({
           : { x: -18, y: 0 };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, ...offset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
@@ -39,6 +34,6 @@ export function Reveal({
       className={cn(className)}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

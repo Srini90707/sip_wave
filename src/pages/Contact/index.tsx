@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   MapPin,
   Phone,
@@ -46,9 +46,7 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-const CONTACT_PRODUCTS = PRODUCTS.filter((p) =>
-  ['sw-250', 'sw-500', 'sw-1000'].includes(p.id)
-);
+const CONTACT_PRODUCTS = PRODUCTS.filter((p) => ['sw-250', 'sw-500', 'sw-1000'].includes(p.id));
 
 const ENQUIRY_TYPES: {
   id: ContactValues['enquiryType'];
@@ -76,8 +74,15 @@ export default function ContactPage() {
         setProductOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProductOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [productOpen]);
 
   const paramType = searchParams.get('type');
@@ -94,9 +99,9 @@ export default function ContactPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -105,9 +110,14 @@ export default function ContactPage() {
     },
   });
 
-  const selectedType = watch('enquiryType');
-  const selectedProduct = watch('product') || '';
-  const selectedSlugs = selectedProduct ? selectedProduct.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const selectedType = useWatch({ control, name: 'enquiryType' });
+  const selectedProduct = useWatch({ control, name: 'product' }) || '';
+  const selectedSlugs = selectedProduct
+    ? selectedProduct
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
   const selectedNames = PRODUCTS.filter((p) => selectedSlugs.includes(p.slug)).map((p) => p.name);
 
   const toggleProduct = (slug: string) => {
@@ -140,8 +150,10 @@ export default function ContactPage() {
         const { latitude, longitude } = pos.coords;
         try {
           const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+            { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }
           );
+          if (!res.ok) throw new Error(`Reverse geocoding failed: ${res.status}`);
           const data = await res.json();
           const addr = data?.address;
           const exactAddress =
@@ -180,10 +192,22 @@ export default function ContactPage() {
   };
 
   const onSubmit = async (data: ContactValues) => {
-    setStatus({
-      type: 'success',
-      text: 'Thank you! Your enquiry has been received. Our team will contact you shortly.',
+    setStatus(null);
+
+    const res = await submitContactEnquiry({
+      ...data,
+      // The enquiry sheet's backend reads the location from the `email` column as well;
+      // kept for compatibility with the existing Google Apps Script.
+      email: data.location,
     });
+
+    if (!res.ok) {
+      // Keep what the user typed so they can retry without re-entering it.
+      setStatus({ type: 'error', text: res.message });
+      return;
+    }
+
+    setStatus({ type: 'success', text: res.message });
     reset({
       name: '',
       phone: '',
@@ -192,15 +216,6 @@ export default function ContactPage() {
       product: '',
       message: '',
     });
-
-    // Fire-and-forget with keepalive so the UI responds instantly
-    const res = await submitContactEnquiry({
-      ...data,
-      email: data.location,
-    });
-    if (!res.ok) {
-      setStatus({ type: 'error', text: res.message });
-    }
   };
 
   return (
@@ -212,6 +227,7 @@ export default function ContactPage() {
       />
       <section className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
         <SectionHeading
+          as="h1"
           title="Contact SIP WAVE"
           subtitle="Reach out for product enquiries, corporate bulk supply, or dealership partnerships."
         />
@@ -220,14 +236,12 @@ export default function ContactPage() {
           {/* Contact Details + Map */}
           <div className="lg:col-span-5 space-y-5">
             <div className="glass rounded-3xl p-6 space-y-4">
-              <h2 className="font-heading text-lg font-bold text-[#03045E]">
-                Direct Contact
-              </h2>
+              <h2 className="font-heading text-lg font-bold text-[#03045E]">Direct Contact</h2>
 
               <div className="space-y-3 text-sm text-slate-700">
                 <a
                   href={CONTACT.phoneHref}
-                  className="flex items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
+                  className="flex min-h-[40px] items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
                 >
                   <Phone className="h-4 w-4 text-[#00B4D8] shrink-0" />
                   <span>{CONTACT.phoneDisplay}</span>
@@ -235,7 +249,7 @@ export default function ContactPage() {
 
                 <a
                   href={CONTACT.emailHref}
-                  className="flex items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
+                  className="flex min-h-[40px] items-center gap-3 hover:text-[#0077B6] transition-colors font-medium"
                 >
                   <Mail className="h-4 w-4 text-[#00B4D8] shrink-0" />
                   <span>{CONTACT.email}</span>
@@ -245,7 +259,7 @@ export default function ContactPage() {
                   href={CONTACT.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-emerald-700 hover:text-emerald-800 transition-colors font-semibold"
+                  className="flex min-h-[40px] items-center gap-3 text-emerald-700 hover:text-emerald-800 transition-colors font-semibold"
                 >
                   <MessageCircle className="h-4 w-4 text-emerald-500 shrink-0" />
                   <span>Chat on WhatsApp</span>
@@ -268,6 +282,7 @@ export default function ContactPage() {
                 title="SIP WAVE Madhapur Hyderabad Location"
                 src={CONTACT.mapEmbedUrl}
                 style={{ width: '100%', height: '100%', border: 0 }}
+                loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
@@ -275,16 +290,16 @@ export default function ContactPage() {
 
           {/* Interactive Compact Enquiry Form */}
           <form
+            noValidate
+            aria-busy={isSubmitting}
             onSubmit={handleSubmit(onSubmit)}
             className="lg:col-span-7 glass rounded-3xl p-6 space-y-4"
           >
-            <h2 className="font-heading text-lg font-bold text-[#03045E]">
-              Send an Enquiry
-            </h2>
+            <h2 className="font-heading text-lg font-bold text-[#03045E]">Send an Enquiry</h2>
 
             <AnimatePresence>
               {status && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
@@ -301,7 +316,7 @@ export default function ContactPage() {
                     <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
                   )}
                   <span>{status.text}</span>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 
@@ -318,6 +333,7 @@ export default function ContactPage() {
                       key={t.id}
                       type="button"
                       onClick={() => setValue('enquiryType', t.id)}
+                      aria-pressed={active}
                       className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
                         active
                           ? 'bg-aqua-gradient text-white shadow-md shadow-[#0077B6]/25 scale-[1.02]'
@@ -333,10 +349,17 @@ export default function ContactPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <Input label="Full Name" placeholder="Your name" {...register('name')} error={errors.name?.message} />
+              <Input
+                label="Full Name"
+                placeholder="Your name"
+                autoComplete="name"
+                {...register('name')}
+                error={errors.name?.message}
+              />
               <Input
                 label="Phone Number"
                 type="tel"
+                autoComplete="tel-national"
                 inputMode="numeric"
                 maxLength={10}
                 placeholder="9876543210"
@@ -354,6 +377,8 @@ export default function ContactPage() {
                   <input
                     id="location"
                     placeholder="e.g. Madhapur, Hyderabad"
+                    autoComplete="street-address"
+                    aria-invalid={errors.location ? true : undefined}
                     {...register('location')}
                     className={`w-full rounded-xl border bg-white/80 pl-4 pr-11 py-3 text-sm text-[#03045E] placeholder:text-slate-400 focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition ${
                       errors.location ? 'border-red-500' : 'border-[#0077B6]/20'
@@ -380,16 +405,21 @@ export default function ContactPage() {
               </div>
 
               <div ref={productDropdownRef} className="space-y-1.5 relative">
-                <label className="block text-sm font-medium text-[#03045E]">
+                <span id="product-label" className="block text-sm font-medium text-[#03045E]">
                   Product
-                </label>
+                </span>
                 <button
                   type="button"
                   onClick={() => setProductOpen((o) => !o)}
                   aria-expanded={productOpen}
+                  aria-controls="product-options"
+                  id="product-button"
+                  aria-labelledby="product-label product-button"
                   className="flex w-full items-center justify-between rounded-xl border border-[#0077B6]/20 bg-white/80 px-4 py-3 text-sm text-[#03045E] hover:border-[#00B4D8] focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition"
                 >
-                  <span className={`truncate pr-2 ${selectedNames.length > 0 ? 'font-medium' : 'text-slate-400'}`}>
+                  <span
+                    className={`truncate pr-2 ${selectedNames.length > 0 ? 'font-medium' : 'text-slate-400'}`}
+                  >
                     {selectedNames.length > 0
                       ? selectedNames.length === 1
                         ? selectedNames[0]
@@ -405,7 +435,9 @@ export default function ContactPage() {
 
                 <AnimatePresence>
                   {productOpen && (
-                    <motion.ul
+                    <m.ul
+                      id="product-options"
+                      aria-labelledby="product-label"
                       initial={{ opacity: 0, y: -6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -419,6 +451,7 @@ export default function ContactPage() {
                             <button
                               type="button"
                               onClick={() => toggleProduct(p.slug)}
+                              aria-pressed={isSelected}
                               className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition ${
                                 isSelected
                                   ? 'bg-[#00B4D8]/15 text-[#0077B6] font-semibold'
@@ -439,7 +472,7 @@ export default function ContactPage() {
                           </li>
                         );
                       })}
-                    </motion.ul>
+                    </m.ul>
                   )}
                 </AnimatePresence>
               </div>
@@ -456,14 +489,16 @@ export default function ContactPage() {
                 {...register('message')}
                 className="w-full rounded-xl border border-[#0077B6]/20 bg-white/80 px-4 py-2.5 text-sm text-[#03045E] focus:border-[#00B4D8] focus:outline-none focus:ring-2 focus:ring-[#00B4D8]/30 transition"
               />
-              {errors.message && (
-                <p className="text-xs text-red-500">{errors.message.message}</p>
-              )}
+              {errors.message && <p className="text-xs text-red-500">{errors.message.message}</p>}
             </div>
 
-            <Button type="submit" size="md" className="w-full">
-              <Send className="h-4 w-4" />
-              <span>Submit Enquiry</span>
+            <Button type="submit" size="md" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Send className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{isSubmitting ? 'Sending…' : 'Submit Enquiry'}</span>
             </Button>
           </form>
         </div>
@@ -491,7 +526,7 @@ export default function ContactPage() {
                     className="flex w-full items-center justify-between gap-3 p-5 text-left"
                   >
                     <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#00B4D8]">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#00B4D8]">
                         {item.category}
                       </span>
                       <h3 className="mt-0.5 font-heading text-sm sm:text-base font-bold text-[#03045E]">
@@ -506,7 +541,7 @@ export default function ContactPage() {
                   </button>
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
+                      <m.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -516,7 +551,7 @@ export default function ContactPage() {
                         <p className="px-5 pb-5 text-xs sm:text-sm leading-relaxed text-slate-600 border-t border-[#0077B6]/10 pt-3">
                           {item.answer}
                         </p>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>

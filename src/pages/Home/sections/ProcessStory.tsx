@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,7 +17,15 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const STEP_ICONS = [Droplets, Filter, Sun, Wind, FlaskConical, PackageCheck, Truck];
 
-export function ProcessStory() {
+/** Time each stage stays on screen while auto-playing — long enough to read it. */
+const AUTO_ADVANCE_MS = 4000;
+
+interface ProcessStoryProps {
+  /** `h1` when the section is the page's main content (the /process page). */
+  headingLevel?: 'h1' | 'h2';
+}
+
+export function ProcessStory({ headingLevel = 'h2' }: ProcessStoryProps) {
   const [activeStep, setActiveStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -26,7 +34,7 @@ export function ProcessStory() {
     if (reducedMotion || paused) return;
     const timer = setInterval(() => {
       setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
-    }, 1000);
+    }, AUTO_ADVANCE_MS);
     return () => clearInterval(timer);
   }, [reducedMotion, paused]);
 
@@ -37,10 +45,15 @@ export function ProcessStory() {
     <section
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+      }}
       className="relative flex flex-col justify-center bg-[#F8FDFF] text-[#03045E] py-12 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
         <SectionHeading
+          as={headingLevel}
           eyebrow="7-Stage Purification"
           title="The Journey of Every Drop"
           subtitle="Scroll to follow our water from deep natural aquifers to your doorstep."
@@ -54,6 +67,7 @@ export function ProcessStory() {
                 key={s.step}
                 type="button"
                 onClick={() => setActiveStep(idx)}
+                aria-current={idx === activeStep ? 'step' : undefined}
                 className={`flex items-center justify-between rounded-2xl px-5 py-3 text-left transition-all ${
                   idx === activeStep
                     ? 'bg-aqua-gradient text-white shadow-md shadow-[#0077B6]/20'
@@ -64,9 +78,13 @@ export function ProcessStory() {
                   {idx === activeStep && (
                     <span className="h-2 w-2 rounded-full bg-white animate-ping" />
                   )}
-                  <span>0{s.step}. {s.title}</span>
+                  <span>
+                    0{s.step}. {s.title}
+                  </span>
                 </span>
-                <span className={`text-xs font-mono ${idx === activeStep ? 'text-white/90' : 'text-[#0077B6]'}`}>
+                <span
+                  className={`text-xs font-mono ${idx === activeStep ? 'text-white/90' : 'text-[#0077B6]'}`}
+                >
                   {s.metric}
                 </span>
               </button>
@@ -74,35 +92,35 @@ export function ProcessStory() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="glass relative overflow-hidden rounded-3xl p-8 sm:p-10 transition-all duration-300">
+            <div className="glass relative overflow-hidden rounded-3xl p-6 sm:p-10 transition-all duration-300">
               {/* Subtle watermark step number */}
-              <span className="pointer-events-none absolute -top-4 right-6 font-heading text-8xl font-black text-[#00B4D8]/10 select-none">
+              <span className="pointer-events-none absolute -top-3 right-4 sm:-top-4 sm:right-6 font-heading text-6xl sm:text-8xl font-black text-[#00B4D8]/10 select-none">
                 0{current.step}
               </span>
 
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={current.step}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <motion.span
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
+                      <m.span
                         initial={{ scale: 0.7, rotate: -10 }}
                         animate={{ scale: 1, rotate: 0 }}
                         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                         className="flex h-10 w-10 items-center justify-center rounded-2xl bg-aqua-gradient text-white shadow-md shadow-[#00B4D8]/25"
                       >
                         <StepIcon className="h-5 w-5" />
-                      </motion.span>
-                      <span className="inline-block rounded-full bg-[#00B4D8]/15 border border-[#00B4D8]/30 px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#0077B6]">
+                      </m.span>
+                      <span className="inline-block whitespace-nowrap rounded-full bg-[#00B4D8]/15 border border-[#00B4D8]/30 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0077B6] sm:px-4 sm:text-xs sm:tracking-widest">
                         Stage 0{current.step} • {current.metric}
                       </span>
                     </div>
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="relative mt-2 shrink-0 whitespace-nowrap text-xs font-mono text-slate-500">
                       {current.step} / {PROCESS_STEPS.length}
                     </span>
                   </div>
@@ -113,7 +131,7 @@ export function ProcessStory() {
                   <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
                     {current.description}
                   </p>
-                </motion.div>
+                </m.div>
               </AnimatePresence>
 
               <div className="mt-6 h-1.5 w-full rounded-full bg-[#0077B6]/10 overflow-hidden">
@@ -128,7 +146,7 @@ export function ProcessStory() {
                   type="button"
                   onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
                   disabled={activeStep === 0}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0077B6] disabled:opacity-35 hover:underline"
+                  className="-mx-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#0077B6] disabled:opacity-35 hover:underline"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Previous
                 </button>
@@ -138,7 +156,7 @@ export function ProcessStory() {
                     setActiveStep((prev) => Math.min(PROCESS_STEPS.length - 1, prev + 1))
                   }
                   disabled={activeStep === PROCESS_STEPS.length - 1}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0077B6] disabled:opacity-35 hover:underline"
+                  className="-mx-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#0077B6] disabled:opacity-35 hover:underline"
                 >
                   Next Stage <ArrowRight className="h-3.5 w-3.5" />
                 </button>

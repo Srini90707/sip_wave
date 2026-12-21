@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { FileDown } from 'lucide-react';
 import { SEO } from '@/components/shared/SEO';
 import { PageTransition } from '@/components/animations/PageTransition';
@@ -12,6 +13,7 @@ export default function QualityPage() {
       <SEO title="Water Quality & Certifications" path="/quality" />
       <section className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
         <SectionHeading
+          as="h1"
           eyebrow="Lab-Verified Purity"
           title="Water Quality & Certifications"
           subtitle="Every batch is tested across 140+ physical, chemical, and microbiological parameters."
@@ -56,12 +58,12 @@ export default function QualityPage() {
               Download our latest batch-level chemical & microbiological test summary.
             </p>
           </div>
-          <a
-            href="/contact?type=general"
+          <Link
+            to="/contact?type=general"
             className="inline-flex items-center gap-2 rounded-full bg-aqua-gradient px-5 py-3 text-sm font-semibold text-white shadow-md hover:opacity-95 transition"
           >
-            <FileDown className="h-4 w-4" /> Request Lab Report
-          </a>
+            <FileDown className="h-4 w-4" aria-hidden="true" /> Request Lab Report
+          </Link>
         </div>
       </section>
       <ContactCtaBand />

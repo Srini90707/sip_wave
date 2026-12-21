@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 const HERO_SIZES = [
-  { label: '250ml Pocket', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.78 },
-  { label: '500ml Active', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 0.9 },
-  { label: '1L Classic', image: '/images/hero/sip-wave-bottle-3d.jpg', scale: 1.02 },
+  { label: '250ml Pocket', image: '/images/hero/sip-wave-bottle.webp', scale: 0.78 },
+  { label: '500ml Active', image: '/images/hero/sip-wave-bottle.webp', scale: 0.9 },
+  { label: '1L Classic', image: '/images/hero/sip-wave-bottle.webp', scale: 1.02 },
 ];
 
 export function Fallback2D() {
@@ -42,7 +42,7 @@ export function Fallback2D() {
       <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-gradient-to-tr from-[#0077B6]/30 via-[#00B4D8]/35 to-[#90E0EF]/40 blur-3xl" />
 
       {/* 3D Interactive Bottle Stage */}
-      <motion.div
+      <m.div
         animate={{
           rotateX: tilt.x,
           rotateY: tilt.y,
@@ -63,10 +63,14 @@ export function Fallback2D() {
 
         <div className="relative">
           <AnimatePresence mode="wait">
-            <motion.img
+            <m.img
               key={current.label}
               src={current.image}
               alt={`SIP WAVE ${current.label}`}
+              width={720}
+              height={960}
+              fetchPriority="high"
+              decoding="async"
               initial={{ opacity: 0, scale: current.scale * 0.88 }}
               animate={{ opacity: 1, scale: current.scale }}
               exit={{ opacity: 0, scale: current.scale * 0.88 }}
@@ -75,7 +79,7 @@ export function Fallback2D() {
             />
           </AnimatePresence>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Live Auto-Cycling Size Pill */}
       <div className="glass absolute bottom-2 sm:bottom-6 right-2 sm:right-6 z-20 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0077B6]">

@@ -4,28 +4,33 @@
 
 @layer base {
   :root {
-    --bg-primary: #F8FDFF;
-    --text-primary: #03045E;
-    --aqua-deep: #0077B6;
-    --aqua-cyan: #00B4D8;
-    --aqua-mint: #90E0EF;
-    --ocean-dark: #02163A;
+    --bg-primary: #f8fdff;
+    --text-primary: #03045e;
+    --aqua-deep: #0077b6;
+    --aqua-cyan: #00b4d8;
+    --aqua-mint: #90e0ef;
+    --ocean-dark: #02163a;
   }
 
   .dark {
-    --bg-primary: #02163A;
-    --text-primary: #F8FDFF;
+    --bg-primary: #02163a;
+    --text-primary: #f8fdff;
   }
 
   html {
     font-family: 'Inter', system-ui, sans-serif;
-    background: linear-gradient(135deg, #D8F3FA 0%, #F2FCFF 38%, #CBEFF9 72%, #E4F6FC 100%);
+    background: linear-gradient(135deg, #d8f3fa 0%, #f2fcff 38%, #cbeff9 72%, #e4f6fc 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Poppins', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
@@ -45,7 +50,14 @@
   }
 
   .text-shimmer {
-    background: linear-gradient(90deg, #0077B6 0%, #00B4D8 25%, #90E0EF 50%, #00B4D8 75%, #0077B6 100%);
+    background: linear-gradient(
+      90deg,
+      #0077b6 0%,
+      #00b4d8 25%,
+      #90e0ef 50%,
+      #00b4d8 75%,
+      #0077b6 100%
+    );
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -63,7 +75,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

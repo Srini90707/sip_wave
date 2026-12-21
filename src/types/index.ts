@@ -35,28 +35,6 @@ export interface Product {
   features: string[];
 }
 
-export interface Review {
-  id: string;
-  author: string;
-  city: string;
-  rating: number;
-  comment: string;
-  date: string;
-}
-
-export interface BlogPost {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string[];
-  category: string;
-  author: string;
-  date: string;
-  readTime: string;
-  image: string;
-}
-
 export interface FaqItem {
   id: string;
   category: 'Purification' | 'Orders & Delivery' | 'Quality & Safety' | 'Sustainability';
@@ -71,17 +49,6 @@ export interface Testimonial {
   city: string;
   quote: string;
   rating: number;
-}
-
-export interface StoreLocation {
-  id: string;
-  name: string;
-  city: string;
-  state: string;
-  address: string;
-  phone: string;
-  hours: string;
-  type: 'Distributor' | 'Retail Hub' | 'Flagship';
 }
 
 export interface ProcessStep {
@@ -118,15 +85,4 @@ export interface JobOpening {
   location: string;
   type: 'Full-time' | 'Part-time' | 'Contract';
   description: string;
-}
-
-export interface CartItem {
-  productId: string;
-  variantId: string;
-  slug: string;
-  name: string;
-  size: string;
-  price: number;
-  quantity: number;
-  image: string;
 }
