@@ -1,14 +1,26 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useInView } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { SplitText } from '@/components/animations/SplitText';
 import { Bubbles } from '@/components/animations/Bubbles';
 import { buttonVariants } from '@/components/ui/buttonVariants';
-import { Fallback2D } from '@/components/three/Fallback2D';
+import { HeroBottle } from '@/components/product/HeroBottle';
 import { ROUTES } from '@/constants/routes';
+import { cn } from '@/lib/utils';
 
 export function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { initial: true });
+
   return (
-    <section className="relative lg:min-h-[calc(100vh-5rem)] flex items-center overflow-hidden bg-gradient-to-b from-[#F8FDFF] via-[#E6F7FC] to-[#F8FDFF] pt-5 pb-6 sm:pt-8 sm:pb-12">
+    <section
+      ref={ref}
+      className={cn(
+        'relative lg:min-h-[calc(100vh-5rem)] flex items-center overflow-hidden bg-gradient-to-b from-[#F8FDFF] via-[#E6F7FC] to-[#F8FDFF] pt-5 pb-6 sm:pt-8 sm:pb-12',
+        !inView && 'animations-paused'
+      )}
+    >
       <Bubbles />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full">
@@ -47,7 +59,7 @@ export function Hero() {
           </div>
 
           <div className="lg:col-span-5">
-            <Fallback2D />
+            <HeroBottle active={inView} />
           </div>
         </div>
       </div>

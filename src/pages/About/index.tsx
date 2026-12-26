@@ -76,6 +76,10 @@ export default function AboutPage() {
                 <img
                   src={m.image}
                   alt={m.name}
+                  width={720}
+                  height={960}
+                  loading="lazy"
+                  decoding="async"
                   className="h-24 w-24 mx-auto object-contain mix-blend-multiply [mask-image:radial-gradient(circle_at_center,black_40%,transparent_72%)] mb-4"
                 />
                 <h3 className="font-heading text-lg font-bold">{m.name}</h3>

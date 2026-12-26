@@ -19,10 +19,11 @@
 
   html {
     font-family: 'Inter', system-ui, sans-serif;
-    background: linear-gradient(135deg, #d8f3fa 0%, #f2fcff 38%, #cbeff9 72%, #e4f6fc 100%);
-    background-attachment: fixed;
+    background: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: hidden;
+    /* Keeps focused fields and #anchors clear of the sticky header. */
+    scroll-padding-top: 6rem;
   }
 
   h1,
@@ -38,11 +39,11 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/85 backdrop-blur-md border border-[#00B4D8]/20 shadow-lg shadow-[#0077B6]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#00B4D8]/20 hover:border-[#00B4D8]/45;
+    @apply bg-white/85 border border-[#00B4D8]/20 shadow-lg shadow-[#0077B6]/10 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#00B4D8]/20 hover:border-[#00B4D8]/45;
   }
 
   .glass-strong {
-    @apply bg-white/95 backdrop-blur-md border border-[#00B4D8]/20 shadow-md shadow-[#0077B6]/10;
+    @apply bg-white border border-[#00B4D8]/20 shadow-md shadow-[#0077B6]/10;
   }
 
   .text-gradient-aqua {

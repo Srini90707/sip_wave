@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { m, AnimatePresence, useInView } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,20 +29,23 @@ export function ProcessStory({ headingLevel = 'h2' }: ProcessStoryProps) {
   const [activeStep, setActiveStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef);
 
   useEffect(() => {
-    if (reducedMotion || paused) return;
+    if (reducedMotion || paused || !inView) return;
     const timer = setInterval(() => {
       setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
     }, AUTO_ADVANCE_MS);
     return () => clearInterval(timer);
-  }, [reducedMotion, paused]);
+  }, [reducedMotion, paused, inView]);
 
   const current = PROCESS_STEPS[activeStep];
   const StepIcon = STEP_ICONS[activeStep] || Droplets;
 
   return (
     <section
+      ref={sectionRef}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

@@ -1,19 +1,20 @@
-import { lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts/MainLayout';
 import { ROUTES } from '@/constants/routes';
-
-const HomePage = lazy(() => import('@/pages/Home'));
-const AboutPage = lazy(() => import('@/pages/About'));
-const ProductsPage = lazy(() => import('@/pages/Products'));
-const ProductDetailPage = lazy(() => import('@/pages/ProductDetail'));
-const ProcessPage = lazy(() => import('@/pages/Process'));
-const QualityPage = lazy(() => import('@/pages/Quality'));
-const FaqPage = lazy(() => import('@/pages/Faq'));
-const ContactPage = lazy(() => import('@/pages/Contact'));
-const PrivacyPolicyPage = lazy(() => import('@/pages/Legal/PrivacyPolicy'));
-const TermsPage = lazy(() => import('@/pages/Legal/Terms'));
-const NotFoundPage = lazy(() => import('@/pages/NotFound'));
+// The landing page ships with the main bundle; every other page is its own chunk.
+import HomePage from '@/pages/Home';
+import {
+  AboutPage,
+  ContactPage,
+  FaqPage,
+  NotFoundPage,
+  PrivacyPolicyPage,
+  ProcessPage,
+  ProductDetailPage,
+  ProductsPage,
+  QualityPage,
+  TermsPage,
+} from './pages';
 
 /**
  * The layout (header/footer) stays mounted across navigations; only the page

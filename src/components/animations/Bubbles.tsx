@@ -1,5 +1,4 @@
-import { m } from 'framer-motion';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import type { CSSProperties } from 'react';
 
 const BUBBLES = [
   { size: 18, left: '8%', duration: 8, delay: 0 },
@@ -10,28 +9,28 @@ const BUBBLES = [
   { size: 24, left: '88%', duration: 10, delay: 1.8 },
 ];
 
+/** Pure CSS animation, so the bubbles run on the compositor instead of in JavaScript. */
 export function Bubbles() {
-  const reducedMotion = useReducedMotion();
-  if (reducedMotion) return null;
-
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+      aria-hidden="true"
+    >
       {BUBBLES.map((b, i) => (
-        <m.span
-          key={i}
-          style={{ width: b.size, height: b.size, left: b.left, bottom: -40 }}
-          animate={{
-            y: [0, -700],
-            x: [0, i % 2 === 0 ? 18 : -18, 0],
-            opacity: [0, 0.55, 0],
-          }}
-          transition={{
-            duration: b.duration,
-            delay: b.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="absolute rounded-full bg-gradient-to-br from-white/50 to-[#90E0EF]/20 border border-white/40 will-change-transform"
+        <span
+          key={b.left}
+          style={
+            {
+              width: b.size,
+              height: b.size,
+              left: b.left,
+              bottom: -40,
+              animationDuration: `${b.duration}s`,
+              animationDelay: `${b.delay}s`,
+              '--bubble-sway': i % 2 === 0 ? '18px' : '-18px',
+            } as CSSProperties
+          }
+          className="animate-bubble absolute rounded-full bg-gradient-to-br from-white/50 to-[#90E0EF]/20 border border-white/40"
         />
       ))}
     </div>

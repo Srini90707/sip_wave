@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { m, AnimatePresence } from 'framer-motion';
 import {
@@ -33,15 +33,14 @@ import { FAQS } from '@/data/faqs';
 import { submitContactEnquiry } from '@/services/contactService';
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter at least 2 characters'),
+  name: z.string().check(z.trim(), z.minLength(2, 'Please enter at least 2 characters')),
   phone: z
     .string()
-    .trim()
-    .regex(/^\d{10}$/, 'Please enter a valid 10-digit mobile number'),
-  location: z.string().trim().min(2, 'Please enter your location'),
+    .check(z.trim(), z.regex(/^\d{10}$/, 'Please enter a valid 10-digit mobile number')),
+  location: z.string().check(z.trim(), z.minLength(2, 'Please enter your location')),
   enquiryType: z.enum(['general', 'bulk', 'dealer', 'product']),
-  product: z.string().optional(),
-  message: z.string().trim().optional(),
+  product: z.optional(z.string()),
+  message: z.optional(z.string().check(z.trim())),
 });
 
 type ContactValues = z.infer<typeof contactSchema>;
@@ -437,6 +436,7 @@ export default function ContactPage() {
                   {productOpen && (
                     <m.ul
                       id="product-options"
+                      data-lenis-prevent
                       aria-labelledby="product-label"
                       initial={{ opacity: 0, y: -6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}

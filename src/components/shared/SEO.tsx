@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SITE_CONFIG } from '@/constants/site';
 import { CONTACT } from '@/constants/contact';
@@ -49,6 +50,12 @@ export function SEO({
   const fullTitle = `${title} | ${CONTACT.brand}`;
   const url = path === undefined ? undefined : toAbsoluteUrl(path);
   const imageUrl = toAbsoluteUrl(image);
+
+  // index.html ships a default title and description for crawlers that don't run
+  // JavaScript; drop them once the page provides its own, so neither is duplicated.
+  useEffect(() => {
+    document.head.querySelectorAll('[data-default-meta]').forEach((el) => el.remove());
+  }, []);
 
   return (
     <Helmet>

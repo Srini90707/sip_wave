@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUp, Clock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { FOOTER_LINKS } from '@/constants/nav';
 import { CONTACT } from '@/constants/contact';
 import { ROUTES } from '@/constants/routes';
@@ -7,10 +7,6 @@ import sipWaveLogoLight from '@/assets/sip-wave-logo-light.webp';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const CERTIFICATION_BADGES = ['BIS IS:14543', 'ISO 22000', 'FSSAI'] as const;
-
-function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
 
 const linkClass =
   'inline-flex min-h-[32px] items-center transition-colors hover:text-[#90E0EF] focus-visible:text-[#90E0EF] focus-visible:outline-none';
@@ -29,7 +25,7 @@ export function Footer() {
       {/* Aqua divider: separates the footer from dark sections above it */}
       <div className="h-1.5 bg-aqua-gradient shadow-[0_0_18px_rgba(0,180,216,0.55)]" />
 
-      <div className="mx-auto max-w-7xl px-4 pt-6 pb-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand */}
           <div className="space-y-4 lg:col-span-4">
@@ -114,18 +110,10 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row">
+        <div className="mt-8 border-t border-white/10 py-2">
           <p className="text-center text-xs text-slate-400 sm:text-left">
             © {CURRENT_YEAR} SIP WAVE Beverages Pvt. Ltd. All rights reserved.
           </p>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white transition-all hover:bg-aqua-gradient focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#90E0EF]"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
         </div>
       </div>
     </footer>

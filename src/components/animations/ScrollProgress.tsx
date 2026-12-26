@@ -1,12 +1,7 @@
-import { m, useScroll, useSpring } from 'framer-motion';
+import { m, useScroll } from 'framer-motion';
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   return (
     <div
@@ -14,7 +9,7 @@ export function ScrollProgress() {
       aria-hidden="true"
     >
       <m.div
-        style={{ scaleX, transformOrigin: '0%' }}
+        style={{ scaleX: scrollYProgress, transformOrigin: '0%' }}
         className="h-full bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#90E0EF] shadow-[0_0_10px_#00B4D8]"
       />
     </div>

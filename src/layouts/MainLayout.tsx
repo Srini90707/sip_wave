@@ -3,10 +3,13 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollProgress } from '@/components/animations/ScrollProgress';
+import { SmoothScroll } from '@/components/animations/SmoothScroll';
+import { scrollToTop } from '@/lib/smoothScroll';
 
 function PageLoader() {
+  // Full height keeps the footer off-screen, so it does not jump when the page appears.
   return (
-    <div className="min-h-[60vh] flex items-center justify-center" role="status">
+    <div className="min-h-screen flex items-center justify-center" role="status">
       <div className="h-10 w-10 rounded-full border-4 border-[#90E0EF] border-t-[#0077B6] animate-spin" />
       <span className="sr-only">Loading…</span>
     </div>
@@ -17,7 +20,7 @@ export function MainLayout() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    scrollToTop();
   }, [pathname]);
 
   return (
@@ -28,6 +31,7 @@ export function MainLayout() {
       >
         Skip to content
       </a>
+      <SmoothScroll />
       <ScrollProgress />
       <Header />
       <main id="main-content" className="flex-1">
