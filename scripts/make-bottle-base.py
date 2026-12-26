@@ -1,7 +1,13 @@
-"""Builds sip-wave-bottle-base.webp: the hero photo without its surface details.
+"""Prints the logo on the bottle photos and builds the images behind the rotating bottle.
+
+scripts/bottle-logo.webp is wrapped round the label of sip-wave-bottle.webp and
+sip-wave-bottle-3d.jpg, replacing the logo that is there.
+
+sip-wave-bottle-base.webp is the hero photo without its surface details.
 
 The rotating hero bottle moves everything that differs between the photo and this
-image (logo, droplets, ridges). Run it again if the photo changes:
+image (logo, droplets, ridges). bottle-mask.webp fades out the photo's background
+around the bottle while keeping the bottle itself at full colour. Run it again if the photo changes:
 
     pip install numpy opencv-python
     python scripts/make-bottle-base.py
@@ -14,7 +20,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-HERO = Path(__file__).parent.parent / "public" / "images" / "hero"
+ROOT = Path(__file__).parent.parent
+HERO = ROOT / "public" / "images" / "hero"
 
 # (row, left edge, right edge) of the bottle in photo pixels.
 OUTLINE = np.array([
@@ -72,3 +79,54 @@ inside = (np.abs(position) < 1) & (rows[:, None] >= 136) & (rows[:, None] < 832)
 result = np.where(inside[..., None], restored, photo)
 cv2.imwrite(str(HERO / "sip-wave-bottle-base.webp"), np.clip(result, 0, 255).astype(np.uint8),
             [cv2.IMWRITE_WEBP_QUALITY, 90])
+
+# Soft cut-out: opaque on the bottle, fading to nothing 85 pixels away from it. Shorter
+# around the cap, where the photo's background is grey instead of white.
+reach = np.interp(rows, [180, 320], [22, 85])[:, None]
+outside = np.where((np.abs(position) <= 1) & (rows[:, None] >= 134) & (rows[:, None] <= 836), 0, 255)
+distance = cv2.distanceTransform(outside.astype(np.uint8), cv2.DIST_L2, 5)
+fade = np.clip(1 - (distance - 3) / reach, 0, 1)
+alpha = cv2.GaussianBlur((fade * fade * (3 - 2 * fade) * 255).astype(np.float32), (0, 0), 1)
+alpha = cv2.resize(alpha, (width // 2, height // 2), interpolation=cv2.INTER_AREA).round()
+mask = np.dstack([np.zeros((*alpha.shape, 3)), alpha]).astype(np.uint8)
+cv2.imwrite(str(ROOT / "src" / "assets" / "bottle-mask.webp"), mask, [cv2.IMWRITE_WEBP_QUALITY, 60])
+
+# Print the logo the way it sits on a round bottle: squeezed towards the sides, never cut.
+LOGO_HALF_ANGLE = np.radians(58)
+LOGO_CENTER = 479
+logo = cv2.imread(str(ROOT / "scripts" / "bottle-logo.webp"))
+clean = np.clip(result, 0, 255).astype(np.uint8)
+
+
+def print_logo(name, options):
+    target = cv2.imread(str(HERO / name))
+    scale = target.shape[1] / width
+    fine = 4  # Drawn larger, then reduced, for smooth letter edges.
+    size = (target.shape[1] * fine, target.shape[0] * fine)
+    x = (np.arange(size[0], dtype=np.float32) + 0.5) / (scale * fine) - 0.5
+    y = (np.arange(size[1], dtype=np.float32) + 0.5) / (scale * fine) - 0.5
+    middle_x = (np.interp(y, rows, center))[:, None]
+    half = (np.interp(y, rows, radius))[:, None]
+    angle = np.arcsin(np.clip((x[None, :] - middle_x) / half, -1, 1))
+    label_radius = float(radius[LOGO_CENTER])
+    logo_height = 2 * LOGO_HALF_ANGLE * label_radius * logo.shape[0] / logo.shape[1]
+    map_x = (angle / LOGO_HALF_ANGLE + 1) / 2 * logo.shape[1]
+    map_y = np.repeat(((y - LOGO_CENTER) / logo_height + 0.5)[:, None] * logo.shape[0], size[0], 1)
+    ink = cv2.remap(logo, map_x.astype(np.float32), map_y.astype(np.float32), cv2.INTER_AREA,
+                    borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
+    ink = cv2.resize(ink, target.shape[1::-1], interpolation=cv2.INTER_AREA) / 255
+
+    # Remove the old logo, easing into the photo above, below and beside it.
+    ty = (np.arange(target.shape[0]) + 0.5) / scale - 0.5
+    tx = (np.arange(target.shape[1]) + 0.5) / scale - 0.5
+    across = np.abs((tx[None, :] - np.interp(ty, rows, center)[:, None])
+                    / np.interp(ty, rows, radius)[:, None])
+    erase = np.clip(np.minimum(ty - 440, 520 - ty) / 6, 0, 1)[:, None]
+    erase = (erase * np.clip((0.985 - across) / 0.025, 0, 1))[..., None]
+    surface = cv2.resize(clean, target.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+    printed = (target + (surface - target.astype(np.float32)) * erase) * ink
+    cv2.imwrite(str(HERO / name), np.clip(printed, 0, 255).astype(np.uint8), options)
+
+
+print_logo("sip-wave-bottle.webp", [cv2.IMWRITE_WEBP_QUALITY, 90])
+print_logo("sip-wave-bottle-3d.jpg", [cv2.IMWRITE_JPEG_QUALITY, 88])

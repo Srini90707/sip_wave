@@ -39,7 +39,7 @@ export function Header() {
             width={600}
             height={136}
             fetchPriority="high"
-            className="h-14 sm:h-16 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-14 sm:h-16 lg:h-14 xl:h-16 w-auto object-contain transition-transform group-hover:scale-105"
           />
         </Link>
 

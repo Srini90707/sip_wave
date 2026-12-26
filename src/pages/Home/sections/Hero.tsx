@@ -29,7 +29,7 @@ export function Hero() {
             <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-[#03045E] leading-[1.06]">
               <SplitText text="Nature's freshness" />
               <br />
-              <span className="text-shimmer">
+              <span className="text-[#0077B6]">
                 <SplitText text="in every sip." delay={0.15} />
               </span>
             </h1>

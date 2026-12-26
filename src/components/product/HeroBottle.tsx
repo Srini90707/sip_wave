@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/utils';
+import bottleMask from '@/assets/bottle-mask.webp';
 import { createRotatingBottle, type RotatingBottle } from './rotatingBottle';
 
 const PHOTO_URL = '/images/hero/sip-wave-bottle.webp';
@@ -77,9 +78,11 @@ export function HeroBottle({ active = true }: HeroBottleProps) {
   useEffect(() => bottle?.setActive(active), [bottle, active]);
 
   return (
-    <div className="relative flex h-[320px] sm:h-[520px] items-center justify-center select-none">
+    <div className="relative flex h-80 sm:h-[32.5rem] items-center justify-center select-none">
       {/* Ambient multi-layered aqua glow */}
       <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-gradient-to-tr from-[#0077B6]/30 via-[#00B4D8]/35 to-[#90E0EF]/40 blur-3xl" />
+      {/* White light behind the bottle, which the photo's own white background melts into */}
+      <div className="pointer-events-none absolute h-72 w-72 sm:h-[30rem] sm:w-[26rem] bg-[radial-gradient(closest-side,white_30%,transparent)]" />
       <div className="pointer-events-none absolute bottom-3 sm:bottom-6 h-6 w-36 rounded-full bg-[#0077B6]/25 blur-md" />
 
       <div className="relative animate-[float_4.2s_ease-in-out_infinite]">
@@ -87,7 +90,14 @@ export function HeroBottle({ active = true }: HeroBottleProps) {
           initial={false}
           animate={{ scale: current.scale }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mix-blend-multiply [mask-image:radial-gradient(circle_at_center,black_40%,transparent_72%)] drop-shadow-[0_28px_36px_rgba(0,119,182,0.35)]"
+          className="relative"
+          // Bottle-shaped, so only the photo's background fades and never the bottle.
+          style={{
+            maskImage: `url("${bottleMask}")`,
+            maskSize: '100% 100%',
+            WebkitMaskImage: `url("${bottleMask}")`,
+            WebkitMaskSize: '100% 100%',
+          }}
         >
           <img
             ref={photoRef}

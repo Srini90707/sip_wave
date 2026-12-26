@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/Button';
 import { CONTACT } from '@/constants/contact';
 import { PRODUCTS } from '@/data/products';
 import { FAQS } from '@/data/faqs';
+import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { submitContactEnquiry } from '@/services/contactService';
 
 const contactSchema = z.object({
@@ -148,9 +149,10 @@ export default function ContactPage() {
       async (pos) => {
         const { latitude, longitude } = pos.coords;
         try {
-          const res = await fetch(
+          const res = await fetchWithTimeout(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
-            { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }
+            8000,
+            { headers: { Accept: 'application/json' } }
           );
           if (!res.ok) throw new Error(`Reverse geocoding failed: ${res.status}`);
           const data = await res.json();

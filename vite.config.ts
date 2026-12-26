@@ -10,7 +10,8 @@ export default defineConfig({
     },
   },
   build: {
-    target: 'es2022',
+    // Old enough for 2021+ smart-TV browsers and iOS 14; see also src/polyfills.ts.
+    target: ['chrome79', 'edge79', 'firefox78', 'safari14'],
     sourcemap: false,
     // Images are served from /public; keep small SVG/icons inline, big assets as files.
     assetsInlineLimit: 4096,

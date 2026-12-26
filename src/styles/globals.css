@@ -18,6 +18,8 @@
   }
 
   html {
+    /* Grows with screens larger than Full HD, so a 4K TV shows the same layout, not a tiny one. */
+    font-size: max(100%, min(0.8333vw, 1.4815vh));
     font-family: 'Inter', system-ui, sans-serif;
     background: var(--bg-primary);
     color: var(--text-primary);
@@ -49,22 +51,6 @@
   .text-gradient-aqua {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#90E0EF];
   }
-
-  .text-shimmer {
-    background: linear-gradient(
-      90deg,
-      #0077b6 0%,
-      #00b4d8 25%,
-      #90e0ef 50%,
-      #00b4d8 75%,
-      #0077b6 100%
-    );
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 4s linear infinite;
-  }
 }
 
 /* Hide default cursor on desktop when custom water cursor is active */
@@ -72,6 +58,15 @@
   .custom-cursor-active,
   .custom-cursor-active * {
     cursor: none !important;
+  }
+}
+
+/* iPhones and iPads zoom the page when a focused field's text is under 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px) !important;
   }
 }
 

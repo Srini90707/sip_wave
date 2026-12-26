@@ -16,5 +16,5 @@ export function scrollToTop() {
     instance.scrollTo(0, { immediate: true, force: true });
     return;
   }
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  window.scrollTo(0, 0);
 }

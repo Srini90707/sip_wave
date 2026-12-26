@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
+
 export interface ContactPayload {
   name: string;
   phone: string;
@@ -32,12 +34,11 @@ export async function submitContactEnquiry(payload: ContactPayload): Promise<Con
   const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || DEFAULT_CONTACT_ENDPOINT;
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetchWithTimeout(endpoint, REQUEST_TIMEOUT_MS, {
       method: 'POST',
       // text/plain keeps this a "simple" CORS request (no preflight), which Apps Script requires.
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
     return res.ok

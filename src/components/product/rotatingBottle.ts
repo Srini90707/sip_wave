@@ -95,10 +95,9 @@ void main() {
   float theta = asin(clamp(u, -1.0, 1.0));
   // The photo shows one side; the back repeats it, so the logo comes round twice per turn.
   float source = mod(theta - uAngle + PI * 0.5, PI) - PI * 0.5;
-  // The logo is printed flat in the photo. While turning, wrap it evenly round the curve.
-  float logoRows = smoothstep(440.0, 452.0, p.y) * (1.0 - smoothstep(507.0, 518.0, p.y));
+  float logoRows = smoothstep(438.0, 446.0, p.y) * (1.0 - smoothstep(512.0, 520.0, p.y));
   float turned = smoothstep(0.0, 0.45, abs(sin(uAngle)));
-  float s = mix(sin(source), source * 0.9, logoRows * turned);
+  float s = sin(source);
 
   // Sampled before branching so the mipmap level is always defined.
   vec2 from = vec2(center + s * radius, p.y) / uSize;
@@ -107,11 +106,18 @@ void main() {
   vec3 plain = textureLod(uPhoto, p / uSize, 0.0).rgb;
   vec3 base = textureLod(uBase, p / uSize, 0.0).rgb;
 
-  vec3 surface =
-    base + (photoFrom - baseFrom) * movable(s) + (plain - base) * (1.0 - movable(u));
+  // The photo has no usable detail for the bottle's sides. Fill them with the front's
+  // droplets and ridges a quarter turn round, so no side of the bottle looks blank.
+  float side = sin(mod(theta - uAngle, PI) - PI * 0.5);
+  vec2 sideFrom = vec2(center + side * radius, p.y) / uSize;
+  vec3 sideDetail = texture(uPhoto, sideFrom).rgb - texture(uBase, sideFrom).rgb;
+  float fill = (1.0 - movable(s)) * movable(side) * movable(u) * turned;
+
+  vec3 surface = base + (photoFrom - baseFrom) * movable(s) + sideDetail * fill +
+    (plain - base) * (1.0 - movable(u));
   // Ink filters the light behind it, so the logo multiplies instead of adding.
   vec3 ink = mix(vec3(1.0), photoFrom / max(baseFrom, 0.02), onLogo(s));
-  vec3 rest = mix(vec3(1.0), plain / max(base, 0.02), (1.0 - onLogo(u)) * (1.0 - turned));
+  vec3 rest = mix(vec3(1.0), plain / max(base, 0.02), 1.0 - onLogo(u));
   vec3 label = base * ink * rest;
   bool inside = abs(u) < 1.0 && p.y > 136.0 && p.y < 832.0;
   color = vec4(inside ? mix(surface, label, logoRows) : plain, 1.0);
